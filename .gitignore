@@ -1,0 +1,36 @@
+# Composer 依赖
+/vendor/
+composer.phar
+
+# IDE
+/.vscode/
+/.idea/
+.DS_Store
+
+# 真实站点配置（含数据库密码等，勿提交；仓库只保留 config.example.php 模板）
+/config/config.php
+
+# libsodium APP_KEY（自动生成，勿提交，否则加密的 Secret Key 可被解密）
+/config/app_key.generated.php
+
+# 用户上传内容（按需保留 .gitkeep）
+/uploads/*
+!/uploads/.gitkeep
+
+# 日志
+*.log
+
+# 临时/迁移脚本（跑完即删）
+/admin/migrate-*.php
+
+# 数据库导出（含敏感数据，勿提交；仅允许 database/install.sql 安装脚本入库）
+*.sql
+!/database/install.sql
+
+# 服务器本机配置（含服务器路径）
+/.user.ini
+/.well-known/
+
+# 临时调试文件
+/_tmp_*.php
+/tmp_*.sql

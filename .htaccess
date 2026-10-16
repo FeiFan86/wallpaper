@@ -1,0 +1,40 @@
+# ============================================================
+# Wallpaper.Fan Apache 伪静态 + 安全规则
+# 需要启用 mod_rewrite；通常放在站点根目录即可生效
+# ============================================================
+
+Options -Indexes
+
+# ---------- [安全] 禁止直接访问 uploads/ 目录（403）----------
+# 所有图片统一通过 file.php 签名代理访问，避免暴露真实文件路径
+RewriteEngine On
+RewriteRule ^uploads/ - [F,L]
+
+# ---------- [安全] 禁止访问敏感目录 ----------
+RewriteRule ^(vendor|config|database|\.git)/ - [F,L]
+
+# ---------- [安全] 禁止访问敏感文件 ----------
+RewriteRule \.(htaccess|htpasswd|ini|log|sql|md|phar|example)$ - [F,L]
+
+# ---------- [美化] 路径风格 URL：隐藏 PHP 后缀 ----------
+# /category/anime  → /category.php?slug=anime
+# /detail/123      → /detail.php?id=123
+# /download/123    → /download.php?id=123
+RewriteRule ^category/([a-zA-Z0-9\-_]+)/?$ category.php?slug=$1 [L,QSA]
+RewriteRule ^detail/([0-9]+)/?$            detail.php?id=$1    [L,QSA]
+RewriteRule ^download/([0-9]+)/?$          download.php?id=$1  [L,QSA]
+
+# 无路径参数的入口（/search、/ 等）隐藏 .php
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.*)$ $1.php [L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . - [L]
+
+# ---------- [安全] 基础响应头 ----------
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

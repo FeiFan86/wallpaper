@@ -1,0 +1,22 @@
+{
+    "name": "wallpaper-fan/wallpaper",
+    "description": "Wallpaper.Fan - PHP+MySQL 壁纸系统",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "aws/aws-sdk-php": "3.311.*"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "allow-plugins": true
+    },
+    "policy": {
+        "advisories": {
+            "ignore": [
+                "PKSA-4t1p-xpk2-nsss",
+                "PKSA-dxyf-6n16-t87m"
+            ]
+        }
+    }
+}

@@ -1,0 +1,38 @@
+# ============================================================
+# Wallpaper.Fan Nginx 伪静态规则（宝塔面板直接粘贴到"伪静态"输入框即可）
+# 注意：本段粘贴到 location / { 内部 }，所以禁止使用嵌套 location 指令
+# ============================================================
+
+# ---------- [安全] 禁止直接访问 uploads/ 目录（403）----------
+# 所有图片统一通过 file.php 签名代理访问，避免暴露真实文件路径和目录结构
+# （攻击者无法通过 /uploads/202608/001.jpg 猜测/遍历）
+if ($uri ~* ^/uploads/) {
+    return 403;
+}
+
+# ---------- [安全] 禁止访问敏感目录（404，不泄露存在性）----------
+if ($uri ~* /(vendor|config|database|\.git|\.env)/) {
+    return 404;
+}
+# ---------- [安全] 禁止访问敏感文件扩展名 ----------
+if ($uri ~* \.(htaccess|htpasswd|ini|log|sql|md|phar|example)$) {
+    return 404;
+}
+
+# ---------- [美化] 路径风格 URL：隐藏 PHP 后缀 ----------
+# /category/anime  → /category.php?slug=anime
+# /detail/123      → /detail.php?id=123
+# /download/123    → /download.php?id=123
+# /search          → /search.php （?q= 由表单 GET 保留）
+# 说明：rewrite 带新参数时，原查询参数（?order=hot&page=2）会自动追加
+rewrite ^/category/([a-zA-Z0-9\-_]+)/?$ /category.php?slug=$1 last;
+rewrite ^/detail/([0-9]+)/?$            /detail.php?id=$1    last;
+rewrite ^/download/([0-9]+)/?$          /download.php?id=$1  last;
+
+# 无路径参数的入口（/search、/ 等）隐藏 .php
+# 用 rewrite ... last 显式重定向到 .php，确保走 location ~ \.php 交给 FastCGI 解析
+# （try_files $uri.php 会作为静态文件直接返回，导致 PHP 源码泄露）
+if (-f $request_filename.php) {
+    rewrite ^(.*)$ $1.php last;
+}
+try_files $uri $uri/ =404;
